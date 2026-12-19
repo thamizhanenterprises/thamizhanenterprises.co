@@ -1,25 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink-950: #02040a;
-  --color-ink-900: #060b16;
-  --color-ink-850: #0a1120;
-  --color-ink-800: #0f182b;
-  --color-ink-700: #18243d;
-  --color-ink-600: #26344f;
-  --color-ink-400: #7d8aa5;
-  --color-ink-300: #a7b2c8;
-  --color-ink-100: #e6ecf7;
+  /* Monochrome brand palette: pure black → white, no tint */
+  --color-ink-950: #000000;
+  --color-ink-900: #0a0a0a;
+  --color-ink-850: #111111;
+  --color-ink-800: #171717;
+  --color-ink-700: #262626;
+  --color-ink-600: #3a3a3a;
+  --color-ink-400: #8c8c8c;
+  --color-ink-300: #b8b8b8;
+  --color-ink-100: #f2f2f2;
 
-  --color-signal: #22d3ee; /* cyan — the brand colour from the old site */
-  --color-signal-soft: #67e8f9;
-  --color-amber: #fbbf24; /* caution / delay */
-  --color-danger: #fb7185;
-  --color-go: #34d399;
+  /* "signal" is the accent: white on the black site */
+  --color-signal: #ffffff;
+  --color-signal-soft: #d9d9d9;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-orbitron), var(--font-inter), sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  /* Status colours: used only for delay data in the portal, never for branding */
+  --color-amber: #e8b04b;
+  --color-danger: #f07a7a;
+  --color-go: #6fcf97;
+
+  --font-sans: "Proxima Nova Condensed", "proxima-nova-condensed", var(--font-text-fallback), ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sailors", var(--font-display-fallback), var(--font-text-fallback), sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
 
   --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-dash: dash 2.4s linear infinite;
@@ -56,8 +60,8 @@ body {
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--color-signal) 35%, transparent);
-  color: white;
+  background: #ffffff;
+  color: #000000;
 }
 
 :focus-visible {
@@ -75,7 +79,19 @@ body {
 }
 
 .text-glow {
-  text-shadow: 0 0 24px color-mix(in oklab, var(--color-signal) 55%, transparent);
+  text-shadow: 0 0 28px rgb(255 255 255 / 0.22);
+}
+
+/* Sailors is an uppercase display face — mirror that with the fallback too */
+.font-display {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* Outlined display text (used for the second hero line) */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.9);
 }
 
 .panel {

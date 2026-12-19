@@ -7,7 +7,7 @@ The new Thamizhan Enterprises site: a fast public landing page and a sign-in tea
 ## What's inside
 
 **Public site (`/`)**
-- Animated starfield and a live Tamil Nadu rail map in the hero (inspired by the old site's look)
+- Black and white brand with the official logo; animated starfield and a live Tamil Nadu rail map in the hero
 - Work, How it works, Team and Contact sections
 - Contact form → saved in Supabase, read in the portal Inbox (has spam protection)
 - Fully static, so it loads instantly; animations pause when off-screen and respect "reduce motion"
@@ -58,10 +58,15 @@ Sample data to try the portal: `public/samples/routes_sample.csv` and `delays_sa
 3. Add the three env vars from `.env.example` (set `NEXT_PUBLIC_SITE_URL` to your Vercel URL).
 4. Deploy. Then update Supabase *Site URL* / *Redirect URLs* to match (step 1.2).
 
+## Brand
+
+- **Colours:** black and white only (tokens in `src/app/globals.css` → `@theme`). Green, amber and red are used only for delay status inside the portal.
+- **Logo:** `public/brand/`. `thamizhan-logo.svg` is the horizontal lockup and `thamizhan-mark.svg` is the "T" symbol. Both are white, with `-black` versions alongside, and are vector traces of the official PNGs (also included). The browser tab icon is `src/app/icon.svg`.
+- **Fonts:** **Sailors** for headings (uppercase) and **Proxima Nova Condensed** for body text. Both are paid fonts, so they aren't in the repo. Until you add licensed web fonts, the site uses free look-alikes: Saira and Barlow Semi Condensed. To switch, put the `.woff2` files in `public/fonts/` and uncomment the block in `src/app/brand-fonts.css`; the file explains the exact filenames.
+
 ## Editing content
 
 - Public-site text (projects, stats, team, contact email) lives in **`src/content/site.ts`**. Add teammates to the `team` array there.
-- Colours and fonts are in `src/app/globals.css` (`@theme`).
 
 ## CSV formats
 

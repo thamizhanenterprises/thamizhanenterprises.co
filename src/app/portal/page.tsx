@@ -54,10 +54,10 @@ async function Dashboard({ user }: { user: CurrentUser }) {
   }
 
   const kpis = [
-    { label: "Avg arrival delay", value: `${data.avg_arr_delay}`, unit: "min", icon: Clock, tone: data.avg_arr_delay > 15 ? "text-amber" : "text-signal" },
-    { label: "On time (≤ 5 min)", value: `${data.on_time_pct}`, unit: "%", icon: Gauge, tone: data.on_time_pct >= 70 ? "text-go" : "text-amber" },
-    { label: "Trains tracked", value: data.trains.toLocaleString(), unit: `${data.trips.toLocaleString()} trips`, icon: TrainFront, tone: "text-signal" },
-    { label: "Stations", value: data.stations.toLocaleString(), unit: `${data.total_records.toLocaleString()} stop records`, icon: MapPinned, tone: "text-signal" },
+    { label: "Avg arrival delay", value: `${data.avg_arr_delay}`, unit: "min", icon: Clock, tone: "text-ink-300" },
+    { label: "On time (≤ 5 min)", value: `${data.on_time_pct}`, unit: "%", icon: Gauge, tone: "text-ink-300" },
+    { label: "Trains tracked", value: data.trains.toLocaleString(), unit: `${data.trips.toLocaleString()} trips`, icon: TrainFront, tone: "text-ink-300" },
+    { label: "Stations", value: data.stations.toLocaleString(), unit: `${data.total_records.toLocaleString()} stop records`, icon: MapPinned, tone: "text-ink-300" },
   ];
 
   return (

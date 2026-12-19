@@ -1,0 +1,43 @@
+/*
+  Brand fonts — Sailors (headings) + Proxima Nova Condensed (body).
+
+  Both are paid fonts, so they are NOT included in this repo.
+  Once the team has web licences:
+    1. Put the .woff2 files in /public/fonts/ with these exact names:
+         Sailors-Regular.woff2
+         ProximaNovaCond-Regular.woff2
+         ProximaNovaCond-Semibold.woff2
+         ProximaNovaCond-Bold.woff2
+    2. Delete the comment markers around the block below.
+  The site switches to them automatically; the free look-alikes stay as fallbacks.
+
+  Using Adobe Fonts instead? Add the Adobe kit <link> in src/app/layout.tsx —
+  "proxima-nova-condensed" is already in the font stack.
+*/
+
+/*
+@font-face {
+  font-family: "Sailors";
+  src: url("/fonts/Sailors-Regular.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Proxima Nova Condensed";
+  src: url("/fonts/ProximaNovaCond-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Proxima Nova Condensed";
+  src: url("/fonts/ProximaNovaCond-Semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Proxima Nova Condensed";
+  src: url("/fonts/ProximaNovaCond-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+*/

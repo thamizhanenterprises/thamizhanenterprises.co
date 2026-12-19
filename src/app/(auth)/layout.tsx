@@ -20,9 +20,9 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
 
       <aside className="relative hidden overflow-hidden border-l border-white/[0.06] bg-ink-900 lg:flex lg:flex-col lg:justify-center">
         <StarField />
-        <div className="absolute inset-0 bg-[radial-gradient(50%_50%_at_50%_40%,rgba(34,211,238,0.12),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(50%_50%_at_50%_40%,rgba(255,255,255,0.07),transparent_70%)]" />
         <div className="relative mx-auto w-full max-w-lg px-10">
-          <p className="font-mono text-xs tracking-widest text-signal uppercase">Control system</p>
+          <p className="text-xs font-semibold tracking-[0.25em] text-ink-400 uppercase">Control system</p>
           <h2 className="mt-3 font-display text-3xl font-bold leading-tight">
             Every train. Every stop.
             <br />

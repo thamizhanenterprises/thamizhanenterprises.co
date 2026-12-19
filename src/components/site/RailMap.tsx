@@ -21,9 +21,9 @@ const at = (id: string) => stations.find((s) => s.id === id)!;
 const line = (...ids: string[]) => ids.map((id, i) => `${i ? "L" : "M"}${at(id).x} ${at(id).y}`).join(" ");
 
 const lines = [
-  { id: "west", d: line("MAS", "AJJ", "KPD", "JTJ", "SA", "ED", "CBE"), color: "#22d3ee", dur: "11s" },
-  { id: "south", d: line("MAS", "VM", "TPJ", "MDU", "TEN"), color: "#fbbf24", dur: "9s" },
-  { id: "link", d: line("SA", "TPJ"), color: "#34d399", dur: "5s" },
+  { id: "west", d: line("MAS", "AJJ", "KPD", "JTJ", "SA", "ED", "CBE"), color: "#ffffff", dur: "11s" },
+  { id: "south", d: line("MAS", "VM", "TPJ", "MDU", "TEN"), color: "#a3a3a3", dur: "9s" },
+  { id: "link", d: line("SA", "TPJ"), color: "#6b6b6b", dur: "5s" },
 ];
 
 export function RailMap() {
@@ -73,7 +73,7 @@ export function RailMap() {
       {/* stations */}
       {stations.map((s) => (
         <g key={s.id}>
-          <circle cx={s.x} cy={s.y} r={"major" in s ? 6 : 4} fill="#02040a" stroke="#e6ecf7" strokeWidth={"major" in s ? 2 : 1.4} />
+          <circle cx={s.x} cy={s.y} r={"major" in s ? 6 : 4} fill="#000000" stroke="#ffffff" strokeWidth={"major" in s ? 2 : 1.4} />
           <text
             x={s.x + s.lx}
             y={s.y + s.ly}
@@ -81,7 +81,7 @@ export function RailMap() {
             className="fill-ink-300 font-mono"
             fontSize={"major" in s ? 12 : 10.5}
             paintOrder="stroke"
-            stroke="#02040a"
+            stroke="#000000"
             strokeWidth="4"
           >
             {s.name}

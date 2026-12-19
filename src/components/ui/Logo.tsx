@@ -1,25 +1,37 @@
+import Image from "next/image";
 import Link from "next/link";
 
-/** Mark: a signal "T" built from two rails and a sleeper, inside a rounded badge. */
-export function LogoMark({ className = "size-8" }: { className?: string }) {
+// Traced from the official Thamizhan Enterprises logo (white on transparent).
+// Files live in /public/brand: *-logo.svg (horizontal lockup) and *-mark.svg (symbol), plus black versions.
+
+/** The "T" symbol on its own. */
+export function LogoMark({ className = "h-8 w-auto" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect x="1" y="1" width="30" height="30" rx="9" fill="#0a1120" stroke="#22d3ee" strokeOpacity=".5" />
-      <path d="M8 10h16" stroke="#22d3ee" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M14 10v14M18 10v14" stroke="#e6ecf7" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M12.5 15h7M12.5 20h7" stroke="#e6ecf7" strokeOpacity=".45" strokeWidth="1.4" strokeLinecap="round" />
-      <circle cx="24" cy="10" r="2.2" fill="#22d3ee" />
-    </svg>
+    <Image
+      src="/brand/thamizhan-mark.svg"
+      alt=""
+      width={2190}
+      height={1578}
+      unoptimized
+      className={className}
+      aria-hidden
+    />
   );
 }
 
-export function Logo({ href = "/" }: { href?: string }) {
+/** Full horizontal logo: symbol + THAMIZHAN ENTERPRISES. */
+export function Logo({ href = "/", className = "h-8 w-auto sm:h-9" }: { href?: string; className?: string }) {
   return (
-    <Link href={href} className="group flex items-center gap-2.5" aria-label="Thamizhan Enterprises home">
-      <LogoMark />
-      <span className="font-display text-[15px] font-semibold tracking-wide text-ink-100">
-        THAMIZHAN<span className="text-signal">.</span>
-      </span>
+    <Link href={href} className="flex items-center" aria-label="Thamizhan Enterprises home">
+      <Image
+        src="/brand/thamizhan-logo.svg"
+        alt="Thamizhan Enterprises"
+        width={5916}
+        height={975}
+        unoptimized
+        priority
+        className={className}
+      />
     </Link>
   );
 }

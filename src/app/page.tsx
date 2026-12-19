@@ -10,9 +10,9 @@ import { LogoMark } from "@/components/ui/Logo";
 import { pipeline, projects, site, stats, team, type Project } from "@/content/site";
 
 const accent: Record<Project["accent"], { text: string; ring: string; bg: string; icon: typeof Cpu }> = {
-  signal: { text: "text-signal", ring: "group-hover:border-signal/40", bg: "bg-signal/10", icon: Cpu },
-  go: { text: "text-go", ring: "group-hover:border-go/40", bg: "bg-go/10", icon: Route },
-  amber: { text: "text-amber", ring: "group-hover:border-amber/40", bg: "bg-amber/10", icon: Activity },
+  signal: { text: "text-white", ring: "group-hover:border-white/30", bg: "bg-white/[0.07]", icon: Cpu },
+  go: { text: "text-white", ring: "group-hover:border-white/30", bg: "bg-white/[0.07]", icon: Route },
+  amber: { text: "text-white", ring: "group-hover:border-white/30", bg: "bg-white/[0.07]", icon: Activity },
 };
 
 export default function Home() {
@@ -28,22 +28,22 @@ export default function Home() {
         {/* ---------------- Hero ---------------- */}
         <section className="relative isolate overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-28">
           <StarField />
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_70%_30%,rgba(34,211,238,0.14),transparent_70%)]" />
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_70%_30%,rgba(255,255,255,0.07),transparent_70%)]" />
           <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-ink-950" />
 
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-[1.1fr_1fr]">
             <div>
-              <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-signal/25 bg-signal/[0.07] px-3 py-1 font-mono text-[11px] tracking-wider text-signal uppercase">
+              <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-3 py-1 text-xs font-semibold tracking-[0.18em] text-ink-100 uppercase">
                 <span className="size-1.5 animate-pulse-dot rounded-full bg-signal" />
-                Control system online · {site.location}
+                Control system online<span className="hidden sm:inline"> · {site.location}</span>
               </p>
               <h1
-                className="animate-rise mt-6 font-display text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl lg:text-6xl"
+                className="animate-rise mt-6 font-display text-[2.6rem] leading-[1.02] font-bold sm:text-6xl lg:text-[4.25rem]"
                 style={{ animationDelay: "80ms" }}
               >
-                Railway intelligence,
+                <span className="text-glow text-white">Railway intelligence,</span>
                 <br />
-                <span className="text-glow text-signal">engineered in Tamil&nbsp;Nadu.</span>
+                <span className="text-outline">engineered in Tamil&nbsp;Nadu.</span>
               </h1>
               <p className="animate-rise mt-6 max-w-xl text-base leading-relaxed text-ink-300 sm:text-lg" style={{ animationDelay: "160ms" }}>
                 {site.name} builds the data, routing and optimisation tools that help trains run on time — from
@@ -52,7 +52,7 @@ export default function Home() {
               <div className="animate-rise mt-9 flex flex-wrap gap-3" style={{ animationDelay: "240ms" }}>
                 <a
                   href="#work"
-                  className="group inline-flex items-center gap-2 rounded-xl bg-signal px-5 py-3 text-sm font-semibold text-ink-950 shadow-[0_0_32px_-8px] shadow-signal transition hover:bg-signal-soft"
+                  className="group inline-flex items-center gap-2 rounded-xl bg-signal px-5 py-3 text-sm font-semibold text-ink-950 shadow-[0_0_32px_-10px_rgba(255,255,255,0.6)] transition hover:bg-signal-soft"
                 >
                   See our work
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -70,8 +70,8 @@ export default function Home() {
               <div className="panel relative overflow-hidden p-4 sm:p-6">
                 <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-ink-400">
                   <span>NETWORK · TN-SOUTH</span>
-                  <span className="flex items-center gap-1.5 text-go">
-                    <span className="size-1.5 animate-pulse-dot rounded-full bg-go" /> LIVE SIM
+                  <span className="flex items-center gap-1.5 text-white">
+                    <span className="size-1.5 animate-pulse-dot rounded-full bg-white" /> LIVE SIM
                   </span>
                 </div>
                 <RailMap />
@@ -116,7 +116,7 @@ export default function Home() {
                         {p.status}
                       </span>
                     </div>
-                    <p className={`mt-6 font-mono text-[11px] tracking-widest uppercase ${a.text}`}>{p.tag}</p>
+                    <p className={`mt-6 text-xs font-semibold tracking-[0.2em] uppercase text-ink-400`}>{p.tag}</p>
                     <h3 className="mt-2 text-xl font-semibold text-white">{p.title}</h3>
                     <p className="mt-3 text-sm leading-relaxed text-ink-300">{p.summary}</p>
                     <ul className="mt-6 space-y-2.5 border-t border-white/[0.06] pt-5">
@@ -167,7 +167,7 @@ export default function Home() {
                 >
                   <span
                     className={`grid size-14 shrink-0 place-items-center rounded-2xl font-display text-lg font-bold ${
-                      m.open ? "border border-dashed border-white/20 text-ink-400" : "bg-gradient-to-br from-signal/30 to-signal/5 text-signal"
+                      m.open ? "border border-dashed border-white/20 text-ink-400" : "bg-white text-black"
                     }`}
                   >
                     {m.initials}
@@ -194,10 +194,10 @@ export default function Home() {
 
         {/* ---------------- Contact ---------------- */}
         <section id="contact" className="relative scroll-mt-20 overflow-hidden border-t border-white/[0.06] py-24 sm:py-32">
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_20%_80%,rgba(34,211,238,0.10),transparent_70%)]" />
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_20%_80%,rgba(255,255,255,0.07),transparent_70%)]" />
           <div className="mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-[1fr_1.2fr]">
             <div data-reveal>
-              <p className="font-mono text-xs tracking-widest text-signal uppercase">Contact</p>
+              <p className="text-xs font-semibold tracking-[0.25em] text-ink-400 uppercase">Contact</p>
               <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">Let&apos;s move something.</h2>
               <p className="mt-4 max-w-md text-ink-300">
                 Working on rail, transport data or optimisation? Want to join the team? Send us a note.
@@ -231,7 +231,7 @@ export default function Home() {
       <footer className="border-t border-white/[0.06]">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-xs text-ink-400 sm:flex-row">
           <div className="flex items-center gap-2">
-            <LogoMark className="size-6" />
+            <LogoMark className="h-5 w-auto opacity-80" />
             <span>© {site.name} · Built in Chennai</span>
           </div>
           <div className="flex gap-5">
@@ -248,7 +248,7 @@ export default function Home() {
 function SectionHeading({ kicker, title }: { kicker: string; title: string }) {
   return (
     <div data-reveal className="max-w-2xl">
-      <p className="font-mono text-xs tracking-widest text-signal uppercase">{kicker}</p>
+      <p className="text-xs font-semibold tracking-[0.25em] text-ink-400 uppercase">{kicker}</p>
       <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
     </div>
   );

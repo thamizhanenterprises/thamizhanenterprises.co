@@ -56,8 +56,8 @@ export function TrendChart({
       >
         <defs>
           <linearGradient id="trend-fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#22d3ee" stopOpacity=".28" />
-            <stop offset="1" stopColor="#22d3ee" stopOpacity="0" />
+            <stop offset="0" stopColor="#ffffff" stopOpacity=".18" />
+            <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
           </linearGradient>
         </defs>
         {ticks.map((t) => (
@@ -69,7 +69,7 @@ export function TrendChart({
           </g>
         ))}
         <path d={area} fill="url(#trend-fill)" />
-        <path d={line} fill="none" stroke="#22d3ee" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={line} fill="none" stroke="#ffffff" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         {[0, Math.floor((data.length - 1) / 2), data.length - 1]
           .filter((v, i, a) => a.indexOf(v) === i)
           .map((i) => (
@@ -80,7 +80,7 @@ export function TrendChart({
         {h && hover !== null && (
           <g>
             <line x1={x(hover)} x2={x(hover)} y1={P.t} y2={P.t + ih} stroke="white" strokeOpacity=".25" strokeDasharray="3 3" />
-            <circle cx={x(hover)} cy={y(h.value)} r="5" fill="#22d3ee" stroke="#0a1120" strokeWidth="2" />
+            <circle cx={x(hover)} cy={y(h.value)} r="5" fill="#ffffff" stroke="#000000" strokeWidth="2" />
           </g>
         )}
       </svg>

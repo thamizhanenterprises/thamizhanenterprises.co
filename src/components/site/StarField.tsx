@@ -57,7 +57,7 @@ export function StarField() {
           if (s.a <= 0.1 || s.a >= 1) s.da = -s.da;
         }
         ctx.globalAlpha = s.a;
-        ctx.fillStyle = s.r > 1.1 ? "#a5f3fc" : "#ffffff";
+        ctx.fillStyle = "#ffffff";
         ctx.fillRect(s.x, s.y, s.r * 1.6, s.r * 1.6);
       }
       ctx.globalAlpha = 1;
@@ -71,8 +71,8 @@ export function StarField() {
           shoot.y += shoot.v * 0.5;
           shoot.life -= 0.012;
           const g = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.len * 0.85, shoot.y - shoot.len * 0.5);
-          g.addColorStop(0, `rgba(165,243,252,${shoot.life})`);
-          g.addColorStop(1, "rgba(165,243,252,0)");
+          g.addColorStop(0, `rgba(255,255,255,${shoot.life})`);
+          g.addColorStop(1, "rgba(255,255,255,0)");
           ctx.strokeStyle = g;
           ctx.lineWidth = 1.6;
           ctx.beginPath();
