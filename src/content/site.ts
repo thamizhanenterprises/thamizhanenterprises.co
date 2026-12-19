@@ -1,0 +1,89 @@
+// All the public-site text lives here, so the team can edit copy without touching components.
+
+export const site = {
+  name: "Thamizhan Enterprises",
+  short: "Thamizhan",
+  email: "thamizhanenterprises.co@gmail.com",
+  github: "https://github.com/thamizhanenterprises",
+  location: "Chennai, Tamil Nadu",
+};
+
+export const nav = [
+  { href: "#work", label: "Work" },
+  { href: "#how", label: "How it works" },
+  { href: "#team", label: "Team" },
+  { href: "#contact", label: "Contact" },
+];
+
+export const stats = [
+  { value: "54 → 0", label: "track conflicts removed in the block-planner demo" },
+  { value: "<150 ms", label: "to solve a 7-day maintenance plan" },
+  { value: "4", label: "routing algorithms in the route engine" },
+  { value: "252", label: "automated tests guarding the planner" },
+];
+
+export type Project = {
+  tag: string;
+  title: string;
+  summary: string;
+  points: string[];
+  status: "Live" | "Prototype" | "In progress";
+  accent: "signal" | "amber" | "go";
+};
+
+export const projects: Project[] = [
+  {
+    tag: "Optimisation",
+    title: "Railway Block Planner",
+    summary:
+      "Plans maintenance blocks around live timetables, freight forecasts and safety buffers, then lets a CP-SAT solver pick the best possession plan.",
+    points: [
+      "Goods-train forecaster and conflict detector",
+      "Exact optimiser with track, crew and equipment limits",
+      "Weekly and monthly planning horizons",
+    ],
+    status: "Prototype",
+    accent: "signal",
+  },
+  {
+    tag: "Data + routing",
+    title: "Railway Data Collector & Route Engine",
+    summary:
+      "Builds a clean graph of Tamil Nadu's rail network from OpenStreetMap, then routes across it with BFS, DFS, Dijkstra and A*.",
+    points: [
+      "Station and track extraction with validation",
+      "Spatial index and connectivity checks",
+      "Timetables, platform assignment and delay manager",
+    ],
+    status: "In progress",
+    accent: "go",
+  },
+  {
+    tag: "Analytics",
+    title: "Delay Intelligence Portal",
+    summary:
+      "The team's own dashboard: train routes, stop-by-stop delay history, and the patterns behind them — weather, peak hours and holidays.",
+    points: [
+      "Live delay dashboard and route explorer",
+      "CSV import for routes and delay logs",
+      "Role-based access for the whole team",
+    ],
+    status: "Live",
+    accent: "amber",
+  },
+];
+
+export const pipeline = [
+  { step: "01", title: "Collect", body: "Pull stations, tracks, timetables and delay logs from open and official sources." },
+  { step: "02", title: "Clean", body: "Validate, normalise and merge everything into one trusted railway dataset." },
+  { step: "03", title: "Model", body: "Turn it into a graph and a timetable the computer can actually reason about." },
+  { step: "04", title: "Decide", body: "Forecast, detect conflicts and optimise — then show it on a dashboard people use." },
+];
+
+export type Member = { name: string; role: string; initials: string; github?: string; open?: boolean };
+
+// Add your teammates here. `open: true` shows a "join us" card.
+export const team: Member[] = [
+  { name: "Lakshman L", role: "Founder · Engineering", initials: "LL", github: "https://github.com/Lakshman241007" },
+  { name: "Your seat", role: "We're looking for builders who love trains and data", initials: "+", open: true },
+];
