@@ -46,7 +46,7 @@ export function ContactForm() {
 
       <button
         disabled={pending}
-        className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-signal px-5 py-3 text-sm font-semibold text-ink-950 transition hover:bg-signal-soft disabled:opacity-60"
+        className="mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-signal px-6 text-sm font-semibold text-ink-950 transition hover:bg-signal-soft disabled:opacity-60"
       >
         {pending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
         {pending ? "Sending…" : "Send message"}

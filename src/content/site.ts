@@ -15,11 +15,12 @@ export const nav = [
   { href: "#contact", label: "Contact" },
 ];
 
+// Numbers count up when scrolled into view. `from` lets "54 → 0" count down.
 export const stats = [
-  { value: "54 → 0", label: "track conflicts removed in the block-planner demo" },
-  { value: "<150 ms", label: "to solve a 7-day maintenance plan" },
-  { value: "4", label: "routing algorithms in the route engine" },
-  { value: "252", label: "automated tests guarding the planner" },
+  { prefix: "54 → ", from: 54, to: 0, suffix: "", label: "track conflicts removed in the block-planner demo" },
+  { prefix: "<", from: 0, to: 150, suffix: " ms", label: "to solve a 7-day maintenance plan" },
+  { prefix: "", from: 0, to: 4, suffix: "", label: "routing algorithms in the route engine" },
+  { prefix: "", from: 0, to: 252, suffix: "", label: "automated tests guarding the planner" },
 ];
 
 export type Project = {
@@ -29,6 +30,7 @@ export type Project = {
   points: string[];
   status: "Live" | "Prototype" | "In progress";
   accent: "signal" | "amber" | "go";
+  visual: "planner" | "route" | "portal";
 };
 
 export const projects: Project[] = [
@@ -44,6 +46,7 @@ export const projects: Project[] = [
     ],
     status: "Prototype",
     accent: "signal",
+    visual: "planner",
   },
   {
     tag: "Data + routing",
@@ -57,6 +60,7 @@ export const projects: Project[] = [
     ],
     status: "In progress",
     accent: "go",
+    visual: "route",
   },
   {
     tag: "Analytics",
@@ -70,6 +74,7 @@ export const projects: Project[] = [
     ],
     status: "Live",
     accent: "amber",
+    visual: "portal",
   },
 ];
 

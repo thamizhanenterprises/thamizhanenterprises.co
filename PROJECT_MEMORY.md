@@ -34,6 +34,9 @@ The new site is a fast public landing page plus a sign-in **team portal** for ra
 - ⏳ **TODO 5:** Buy web licences for Sailors + Proxima Nova Condensed (or use Adobe Fonts) and drop them in. See `src/app/brand-fonts.css`.
 - ⏳ **TODO 4:** The first person to sign up becomes admin. Add teammates to `src/content/site.ts` (`team` array).
 
+## Design system
+`DESIGN.md` (project root) is the source of truth. It's based on Vercel's DESIGN.md (B&W light/dark duet, hairlines, stacked shadows, mono eyebrows, pill CTAs, one polarity-flipped dark band) and SpaceX's (uppercase display), both from awesome-design-md (MIT). Effects live in `src/components/fx/`: HeroHeadline (Motion word reveal), NumberTicker, DepartureBoard marquee, SpotlightCard, PipelineSteps (scroll-linked rail), ProjectVisuals (planner timeline / route graph / delay bars), TeamAvatar (Open Peeps via DiceBear, CC0). The hero map panel has a CSS border beam. Motion lib: `motion` (motion.dev).
+
 ## Features built
 **Public `/`:** hero with an animated TN rail map (SVG) and starfield canvas, stats, 3 project cards, "How it works", team, and a contact form (saves to `contact_messages`, honeypot spam check). All copy lives in `src/content/site.ts`.
 

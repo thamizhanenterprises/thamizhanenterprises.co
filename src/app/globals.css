@@ -191,7 +191,7 @@ body {
     color-mix(in oklab, var(--fg) 1%, var(--bg))
   );
   border: 1px solid color-mix(in oklab, var(--fg) 8%, transparent);
-  border-radius: 1rem;
+  border-radius: 0.75rem; /* DESIGN.md rounded.lg */
 }
 :root:not(.dark) .panel {
   background: var(--bg);
@@ -210,8 +210,92 @@ body {
   transform: none;
 }
 
+/* ---------- Effects (see DESIGN.md → motion) ---------- */
+
+/* Magic-Card style spotlight: follows the cursor via --mx/--my set in SpotlightCard.tsx */
+.spotlight-card::before,
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.spotlight-card::before {
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--spot) 12%, transparent), transparent 60%);
+}
+.spotlight-card::after {
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--spot) 70%, transparent), transparent 65%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.spotlight-card:hover::before,
+.spotlight-card:hover::after {
+  opacity: 1;
+}
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Border beam: a short highlight that travels round a panel's edge */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.border-beam {
+  position: relative;
+}
+.border-beam::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(from var(--beam-angle), transparent 0 78%, color-mix(in oklab, var(--fg) 70%, transparent) 88%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: beam-spin 7s linear infinite;
+}
+@keyframes beam-spin {
+  to { --beam-angle: 360deg; }
+}
+
+/* Departure-board marquee */
+.marquee-track {
+  animation: marquee 42s linear infinite;
+}
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* Project-card visuals animate once their card has scrolled into view */
+.plan-block, .bar-grow { transform-origin: left center; }
+.bar-grow { transform-origin: bottom center; }
+.is-visible .plan-block { animation: grow-x 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.is-visible .bar-grow { animation: grow-y 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.route-draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.is-visible .route-draw { animation: draw 1.2s 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .route-draw { stroke-dashoffset: 0; }
+  .border-beam::after, .marquee-track { animation: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -225,3 +309,7 @@ body {
 .theme-switching * {
   transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, fill 0.25s ease, stroke 0.25s ease !important;
 }
+
+/* Open Peeps avatars are drawn black-on-white; invert them in dark mode so the ink stays ink */
+.peep svg { width: 100%; height: 100%; }
+.dark .peep svg { filter: invert(1); }

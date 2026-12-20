@@ -47,7 +47,7 @@ export function Navbar() {
           </Link>
           <Link
             href="/portal"
-            className="group inline-flex items-center gap-1.5 rounded-lg bg-signal px-3.5 py-2 text-sm font-semibold text-ink-950 btn-glow transition hover:bg-signal-soft"
+            className="group inline-flex items-center gap-1.5 rounded-md bg-signal px-3.5 py-2 text-sm font-semibold text-ink-950 btn-glow transition hover:bg-signal-soft"
           >
             Team portal
             <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
