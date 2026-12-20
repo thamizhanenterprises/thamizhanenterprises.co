@@ -286,3 +286,21 @@ $$;
 
 revoke all on function public.delay_dashboard() from public, anon;
 grant execute on function public.delay_dashboard() to authenticated;
+
+-- ---------------------------------------------------------------------
+-- 6. Table privileges for the API roles
+--    Newer Supabase projects don't auto-grant these, and without them
+--    every query fails with "permission denied". RLS above still decides
+--    which ROWS each person sees; these only allow the table to be used.
+-- ---------------------------------------------------------------------
+grant select on public.profiles to authenticated;
+grant update (full_name) on public.profiles to authenticated;
+
+grant insert on public.contact_messages to anon, authenticated;
+grant select, update (handled) on public.contact_messages to authenticated;
+
+grant select, insert, update, delete on public."Route_data"   to authenticated;
+grant select, insert, update, delete on public."Delay_format" to authenticated;
+
+grant usage, select on all sequences in schema public to authenticated;
+grant usage on sequence public.contact_messages_id_seq to anon;
