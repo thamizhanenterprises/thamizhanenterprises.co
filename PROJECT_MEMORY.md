@@ -20,7 +20,7 @@ The new site is a fast public landing page plus a sign-in **team portal** for ra
 | Team email | thamizhanenterprises.co@gmail.com |
 | Vercel | account/team **thamizhanenterprises** (`team_rJbEpRnhNJC0FJ199M6ux5Yc`), project `thamizhanenterprises.co` (`prj_YZeg3eZDAgNJlUkCA9wThDe1N8uY`). Connected in Claude as the second Vercel connector ("web-test"). |
 | Live URL | https://thamizhanenterprisesco.vercel.app |
-| Supabase (new, target) | `https://ahvhmskcdnjjneqnietl.supabase.co`. **Not** visible to Claude's Supabase connector. |
+| Supabase (live) | project `ahvhmskcdnjjneqnietl` ("thamizhanenterprises's Project", eu-west-1, org `usfyzneoxceoiteeegub`). Connected in Claude as the 2nd Supabase connector ("thamizhan"). Both migrations applied on 20 Dec. |
 | Supabase (old) | project `Thamizhan_enterprises` (`mrnlzmpnfxbxiyppqgwv`) in org "Adengapa Moonu Peru" (personal lakshmanmukesh7 account) |
 | Claude's default connectors | GitHub + Vercel + Supabase = personal **Lakshman241007 / lakshmanmukesh7@gmail.com**. The user chose not to switch them. |
 
@@ -28,8 +28,8 @@ The new site is a fast public landing page plus a sign-in **team portal** for ra
 - ✅ Code is committed and pushed to GitHub (`f5ca967`, "Thamizhan Enterprises website v2").
 - ✅ Vercel: fixed the 404. The project had been created as framework "Other", so I set it to **nextjs** and Node to **24.x**, then redeployed. The public site is live.
 - ✅ Vercel env vars set: `NEXT_PUBLIC_SUPABASE_URL` (ahvhmskcdnjjneqnietl) and `NEXT_PUBLIC_SITE_URL` (https://thamizhanenterprisesco.vercel.app).
-- ⏳ **TODO 1:** Add `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Vercel (from Supabase → Project Settings → API), then redeploy. Until then the portal shows "Connect Supabase".
-- ⏳ **TODO 2:** Run `supabase/migrations/20261219000000_team_portal.sql` once in the new Supabase project's SQL Editor. The user does this, since Claude can't reach that project.
+- ✅ Vercel has `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (sb_publishable_…). Redeployed.
+- ✅ Migrations `20261218000000_railway_tables` + `20261219000000_team_portal` applied to the live project.
 - ⏳ **TODO 3:** In Supabase Auth → URL Configuration, set Site URL to the Vercel URL and add `https://thamizhanenterprisesco.vercel.app/auth/callback` (and `http://localhost:3000/auth/callback`) to Redirect URLs.
 - ⏳ **TODO 5:** Buy web licences for Sailors + Proxima Nova Condensed (or use Adobe Fonts) and drop them in. See `src/app/brand-fonts.css`.
 - ⏳ **TODO 4:** The first person to sign up becomes admin. Add teammates to `src/content/site.ts` (`team` array).

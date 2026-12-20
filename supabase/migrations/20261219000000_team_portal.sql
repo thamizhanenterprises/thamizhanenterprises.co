@@ -184,8 +184,13 @@ create policy "delays: editors write" on public."Delay_format"
 
 -- The old Employee_details table stored passwords in plain text.
 -- Logins now go through Supabase Auth, so nobody should read it via the API.
-alter table public."Employee_details" enable row level security;
-revoke all on public."Employee_details" from anon, authenticated;
+do $$
+begin
+  if to_regclass('public."Employee_details"') is not null then
+    execute 'alter table public."Employee_details" enable row level security';
+    execute 'revoke all on public."Employee_details" from anon, authenticated';
+  end if;
+end $$;
 -- Once you're happy with the new portal you can drop it:
 -- drop table public."Employee_details";
 

@@ -29,7 +29,7 @@ Sign-up, sign-in and password reset all use **Supabase Auth**.
 
 Use the existing **Thamizhan_enterprises** project, or a new one in the team account.
 
-1. **Run the migration:** Supabase → SQL Editor → paste all of `supabase/migrations/20261219000000_team_portal.sql` → Run.
+1. **Run the migrations, in order:** Supabase → SQL Editor → paste and run `supabase/migrations/20261218000000_railway_tables.sql` (creates `Route_data` / `Delay_format` on a fresh project; skipped if they exist), then `supabase/migrations/20261219000000_team_portal.sql`.
    It's safe to run more than once. It:
    - adds `profiles` (roles: pending → member → editor → admin) and `contact_messages`
    - adds row-level security so only approved members can read data and only editors can change it
