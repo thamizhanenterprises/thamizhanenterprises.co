@@ -38,12 +38,12 @@ export default function Home() {
                 Control system online<span className="hidden sm:inline"> · {site.location}</span>
               </p>
               <h1
-                className="animate-rise mt-6 font-display text-[2.6rem] leading-[1.02] font-bold sm:text-6xl lg:text-[4.25rem]"
+                className="animate-rise mt-6 font-display text-[2.4rem] leading-[1.02] font-bold sm:text-6xl lg:text-[3.6rem] xl:text-[4.25rem]"
                 style={{ animationDelay: "80ms" }}
               >
                 <span className="text-glow text-white">Railway intelligence,</span>
                 <br />
-                <span className="text-outline">engineered in Tamil&nbsp;Nadu.</span>
+                <span className="text-outline">engineered&nbsp;in Tamil&nbsp;Nadu.</span>
               </h1>
               <p className="animate-rise mt-6 max-w-xl text-base leading-relaxed text-ink-300 sm:text-lg" style={{ animationDelay: "160ms" }}>
                 {site.name} builds the data, routing and optimisation tools that help trains run on time — from
