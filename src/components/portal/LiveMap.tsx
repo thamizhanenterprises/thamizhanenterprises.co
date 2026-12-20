@@ -4,7 +4,37 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MLMap, MapLayerMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Crosshair, Info, Pause, Play, Radio, Search, X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { computeTrains, delayClass, fmtMin, istMinutes, type DelayMap, type LiveData, type TrainState } from "@/lib/live/engine";
+import { ago, useLiveData, useLiveRides } from "@/lib/live/hooks";
+import type { LiveRide } from "@/app/actions/live";
+
+/** A train on the map: the timetable estimate, replaced by teammates' GPS when someone is riding it. */
+type MapTrain = TrainState & { ride?: LiveRide };
+type Cls = ReturnType<typeof delayClass> | "live";
+const cls = (t: MapTrain): Cls => (t.ride ? "live" : delayClass(t.delay));
+
+/** Where a GPS fix sits on a train's route: at a stop (within 400 m) or between the nearest stop and the next. */
+function nearStop(data: LiveData | null, trainIdx: number, r: { lat: number; lon: number }) {
+  if (!data) return { status: "running" as const, stopIdx: 0, nextIdx: 0, progress: 0 };
+  const stops = data.trains[trainIdx].s;
+  const kx = Math.cos((r.lat * Math.PI) / 180) * 111.32; // km per degree of longitude here
+  const dist = (i: number) => {
+    const st = data.stations[stops[i][0]];
+    return Math.hypot((st[2] - r.lon) * kx, (st[3] - r.lat) * 110.57);
+  };
+  let i = 0;
+  for (let j = 1; j < stops.length; j++) if (dist(j) < dist(i)) i = j;
+  // between i and whichever neighbour is closer
+  if (dist(i) < 0.4) return { status: "halt" as const, stopIdx: i, nextIdx: Math.min(i + 1, stops.length - 1), progress: i / Math.max(1, stops.length - 1) };
+  const prevCloser = i > 0 && (i === stops.length - 1 || dist(i - 1) < dist(i + 1));
+  const a = prevCloser ? i - 1 : i;
+  return { status: "running" as const, stopIdx: a, nextIdx: Math.min(a + 1, stops.length - 1), progress: (a + 0.5) / Math.max(1, stops.length - 1) };
+}
+
+function escapeHtml(v: string) {
+  return v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
 
 // Free, key-less vector tiles from OpenFreeMap (OpenStreetMap data); B&W styles per theme.
 const STYLE = {
@@ -29,8 +59,9 @@ function cssVar(name: string) {
 export function LiveMap({ delays, delayTrains }: { delays: DelayMap | null; delayTrains: number }) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
-  const [data, setData] = useState<LiveData | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { data, error } = useLiveData();
+  const rides = useLiveRides();
+  const params = useSearchParams();
   const [ready, setReady] = useState(false);
 
   // time: live (null) or a chosen minute of the day, with optional fast-forward
@@ -44,14 +75,6 @@ export function LiveMap({ delays, delayTrains }: { delays: DelayMap | null; dela
   const [selected, setSelected] = useState<string | null>(null); // `${number}-${dayOffset}`
   const [follow, setFollow] = useState(false);
 
-  /* ---------------- data ---------------- */
-  useEffect(() => {
-    fetch("/live/tn-live.json")
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then(setData)
-      .catch((e) => setError(`Couldn't load the network data (${e.message}).`));
-  }, []);
-
   /* ---------------- clock ---------------- */
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -62,7 +85,32 @@ export function LiveMap({ delays, delayTrains }: { delays: DelayMap | null; dela
   }, [playing]);
 
   /* ---------------- positions ---------------- */
-  const trains = useMemo(() => (data ? computeTrains(data, now, delays) : []), [data, now, delays]);
+  const estimated = useMemo(() => (data ? computeTrains(data, now, delays) : []), [data, now, delays]);
+  // Live GPS from ride mode wins over the estimate (only when watching live, not replaying).
+  const trains = useMemo<MapTrain[]>(() => {
+    if (offsetMin !== null || rides.length === 0) return estimated;
+    const out: MapTrain[] = [...estimated];
+    for (const r of rides) {
+      let best = -1;
+      let bestD = Infinity;
+      out.forEach((t, i) => {
+        if (t.number !== r.train_no) return;
+        const d = (t.lon - r.lon) ** 2 + (t.lat - r.lat) ** 2;
+        if (d < bestD) [best, bestD] = [i, d];
+      });
+      if (best >= 0) {
+        out[best] = { ...out[best], ...nearStop(data, out[best].idx, r), lon: r.lon, lat: r.lat, ride: r };
+      } else {
+        // a train that isn't in the timetable data, or isn't expected to be running now
+        const idx = data?.trains.findIndex((t) => t.n === r.train_no) ?? -1;
+        if (idx >= 0 && data) {
+          const t = data.trains[idx];
+          out.push({ idx, number: t.n, name: t.m, type: t.t, delay: null, dayOffset: 0, bearing: 0, ...nearStop(data, idx, r), lon: r.lon, lat: r.lat, ride: r });
+        }
+      }
+    }
+    return out;
+  }, [estimated, rides, offsetMin, data]);
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return trains.filter((t) => {
@@ -72,6 +120,25 @@ export function LiveMap({ delays, delayTrains }: { delays: DelayMap | null; dela
     });
   }, [trains, query, group]);
   const sel = useMemo(() => trains.find((t) => `${t.number}-${t.dayOffset}` === selected) ?? null, [trains, selected]);
+
+  // deep links from station boards / ride mode: ?train=12635 selects it, ?st=MDU zooms to a station
+  const linked = useRef(false);
+  useEffect(() => {
+    if (linked.current || !ready || !data || trains.length === 0) return;
+    linked.current = true;
+    const n = params.get("train");
+    const st = params.get("st")?.toUpperCase();
+    if (n) {
+      const t = trains.find((x) => x.number === n);
+      if (t) {
+        setSelected(`${t.number}-${t.dayOffset}`);
+        setFollow(true);
+      } else setQuery(n);
+    } else if (st) {
+      const s = data.stations.find((x) => x[0] === st);
+      if (s) mapRef.current?.flyTo({ center: [s[2], s[3]], zoom: 12, duration: 800 });
+    }
+  }, [ready, data, trains, params]);
 
   const inTN = useMemo(
     () => visible.filter((t) => t.lon >= TN_BOUNDS[0][0] && t.lon <= TN_BOUNDS[1][0] && t.lat >= TN_BOUNDS[0][1] && t.lat <= TN_BOUNDS[1][1]),
@@ -122,17 +189,21 @@ export function LiveMap({ delays, delayTrains }: { delays: DelayMap | null; dela
       map.addLayer({ id: "route", type: "line", source: "route", paint: { "line-color": cssVar("--series-1"), "line-width": 3.5, "line-opacity": 0.9 }, layout: { "line-cap": "round", "line-join": "round" } });
 
       map.addSource("trains", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      const color = ["match", ["get", "c"], "ok", cssVar("--status-good"), "minor", cssVar("--status-warning"), "late", cssVar("--status-critical"), cssVar("--series-1")] as unknown as string;
+      const color = ["match", ["get", "c"], "ok", cssVar("--status-good"), "minor", cssVar("--status-warning"), "late", cssVar("--status-critical"), "live", cssVar("--status-good"), cssVar("--series-1")] as unknown as string;
       map.addLayer({
         id: "trains-halo", type: "circle", source: "trains",
-        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 6, 12, 14], "circle-color": color, "circle-opacity": 0.18 },
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, ["case", ["==", ["get", "c"], "live"], 11, 6], 12, ["case", ["==", ["get", "c"], "live"], 24, 14]],
+          "circle-color": color,
+          "circle-opacity": ["case", ["==", ["get", "c"], "live"], 0.3, 0.18],
+        },
       });
       map.addLayer({
         id: "trains", type: "circle", source: "trains",
         paint: {
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, ["case", ["==", ["get", "g"], "local"], 2.6, 3.6], 12, ["case", ["==", ["get", "g"], "local"], 6, 8]],
           "circle-color": color,
-          "circle-stroke-color": bg,
+          "circle-stroke-color": ["case", ["==", ["get", "c"], "live"], fg, bg] as unknown as string,
           "circle-stroke-width": ["case", ["==", ["get", "h"], 1], 2.5, 1.2],
         },
       });
@@ -188,6 +259,23 @@ export function LiveMap({ delays, delayTrains }: { delays: DelayMap | null; dela
         }
       };
       map.on("click", "trains", pick);
+      // station click: small popup with a link to its departure board
+      map.on("click", "stations", (e) => {
+        if (map.queryRenderedFeatures(e.point, { layers: ["trains"] }).length) return;
+        const f = e.features?.[0];
+        const code = String(f?.properties?.code ?? "");
+        const name = String(f?.properties?.name ?? "");
+        if (!code) return;
+        new maplibre.Popup({ closeButton: false, offset: 8, className: "station-pop" })
+          .setLngLat(e.lngLat)
+          .setHTML(
+            `<p style="font:600 13px/1.3 inherit">${escapeHtml(name)} <span style="opacity:.6;font-family:monospace">${escapeHtml(code)}</span></p>` +
+              `<a href="/portal/live/stations?st=${encodeURIComponent(code)}" style="display:inline-block;margin-top:6px;font-size:12px;text-decoration:underline">Departure board →</a>`,
+          )
+          .addTo(map);
+      });
+      map.on("mouseenter", "stations", () => (map.getCanvas().style.cursor = "pointer"));
+      map.on("mouseleave", "stations", () => (map.getCanvas().style.cursor = ""));
       map.on("mouseenter", "trains", () => (map.getCanvas().style.cursor = "pointer"));
       map.on("mouseleave", "trains", () => (map.getCanvas().style.cursor = ""));
       map.on("dragstart", () => setFollow(false));
@@ -215,7 +303,7 @@ export function LiveMap({ delays, delayTrains }: { delays: DelayMap | null; dela
       type: "FeatureCollection",
       features: visible.map((t) => ({
         type: "Feature",
-        properties: { id: `${t.number}-${t.dayOffset}`, n: t.number, c: delayClass(t.delay), g: typeGroup(t.type), h: `${t.number}-${t.dayOffset}` === selected ? 1 : 0 },
+        properties: { id: `${t.number}-${t.dayOffset}`, n: t.ride ? `${t.number} · LIVE` : t.number, c: cls(t), g: typeGroup(t.type), h: `${t.number}-${t.dayOffset}` === selected ? 1 : 0 },
         geometry: { type: "Point", coordinates: [t.lon, t.lat] },
       })),
     });
@@ -254,13 +342,13 @@ export function LiveMap({ delays, delayTrains }: { delays: DelayMap | null; dela
 
   /* ---------------- UI ---------------- */
   const counts = useMemo(() => {
-    const c = { ok: 0, minor: 0, late: 0, sched: 0 };
-    inTN.forEach((t) => c[delayClass(t.delay)]++);
+    const c = { ok: 0, minor: 0, late: 0, sched: 0, live: 0 };
+    inTN.forEach((t) => c[cls(t)]++);
     return c;
   }, [inTN]);
 
   return (
-    <div className="relative h-[calc(100dvh-9.5rem)] min-h-[560px] overflow-hidden rounded-xl border border-white/10 bg-ink-900">
+    <div className="relative h-[calc(100dvh-13rem)] min-h-[560px] overflow-hidden rounded-xl border border-white/10 bg-ink-900">
       <div ref={box} className="h-full w-full" />
 
       {!data && !error && (
@@ -297,7 +385,7 @@ export function LiveMap({ delays, delayTrains }: { delays: DelayMap | null; dela
                   }}
                   className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-white/[0.06]"
                 >
-                  <span className={`size-2 shrink-0 rounded-full ${{ sched: "bg-series-1", ok: "bg-go", minor: "bg-amber", late: "bg-danger" }[delayClass(t.delay)]}`} />
+                  <span className={`size-2 shrink-0 rounded-full ${{ sched: "bg-series-1", ok: "bg-go", minor: "bg-amber", late: "bg-danger", live: "bg-go ring-2 ring-white" }[cls(t)]}`} />
                   <span className="font-mono text-xs text-ink-300">{t.number}</span>
                   <span className="min-w-0 flex-1 truncate">{t.name}</span>
                 </button>
@@ -322,6 +410,7 @@ export function LiveMap({ delays, delayTrains }: { delays: DelayMap | null; dela
             <li className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-go" /> On time · {counts.ok}</li>
             <li className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-amber" /> Minor delay · {counts.minor}</li>
             <li className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-danger" /> Late · {counts.late}</li>
+            <li className="col-span-2 flex items-center gap-1.5 text-go"><Radio className="size-3" /> Live GPS from teammates · {counts.live}</li>
           </ul>
         </div>
       </div>
@@ -372,7 +461,7 @@ export function LiveMap({ delays, delayTrains }: { delays: DelayMap | null; dela
           <p className="flex items-center gap-1.5 font-semibold text-white"><Info className="size-3.5" /> Estimated positions</p>
           <p className="mt-1 leading-relaxed">
             Trains are placed from open timetables (2016) and assumed to run daily
-            {delayTrains > 0 ? `, shifted by typical delays from your team's records for ${delayTrains} trains` : ""}. Click a train for its route.
+            {delayTrains > 0 ? `, shifted by typical delays from your team's records for ${delayTrains} trains` : ""}. Click a train for its route, or a station for its departure board. Trains a teammate is riding show their real GPS.
           </p>
         </div>
       )}
@@ -380,7 +469,7 @@ export function LiveMap({ delays, delayTrains }: { delays: DelayMap | null; dela
   );
 }
 
-function TrainPanel({ data, t, now, follow, onFollow, onClose }: { data: LiveData; t: TrainState; now: number; follow: boolean; onFollow: () => void; onClose: () => void }) {
+function TrainPanel({ data, t, now, follow, onFollow, onClose }: { data: LiveData; t: MapTrain; now: number; follow: boolean; onFollow: () => void; onClose: () => void }) {
   const train = data.trains[t.idx];
   const at = data.stations[train.s[t.stopIdx][0]];
   const next = data.stations[train.s[t.nextIdx][0]];
@@ -415,6 +504,12 @@ function TrainPanel({ data, t, now, follow, onFollow, onClose }: { data: LiveDat
           </button>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
+          {t.ride && (
+            <span className="flex items-center gap-1 rounded-full bg-go/15 px-2.5 py-1 font-mono text-[11px] text-go" title="Shared by a teammate in ride mode">
+              <Radio className="size-3" /> Live GPS · {ago(t.ride.seen_at)}
+              {t.ride.speed_kmh !== null ? ` · ${Math.round(t.ride.speed_kmh)} km/h` : ""}
+            </span>
+          )}
           <span className={`rounded-full px-2.5 py-1 font-mono text-[11px] ${badge[1]}`}>{badge[0]}</span>
           <button onClick={onFollow} className={`flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-[11px] ${follow ? "border-series-1/50 text-series-1" : "border-white/10 text-ink-300"}`}>
             <Crosshair className="size-3" /> {follow ? "Following" : "Follow"}

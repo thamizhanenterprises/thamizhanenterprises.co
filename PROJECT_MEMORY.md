@@ -29,7 +29,7 @@ The new site is a fast public landing page plus a sign-in **team portal** for ra
 - ✅ Vercel: fixed the 404. The project had been created as framework "Other", so I set it to **nextjs** and Node to **24.x**, then redeployed. The public site is live.
 - ✅ Vercel env vars set: `NEXT_PUBLIC_SUPABASE_URL` (ahvhmskcdnjjneqnietl) and `NEXT_PUBLIC_SITE_URL` (https://thamizhanenterprisesco.vercel.app).
 - ✅ Vercel has `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (sb_publishable_…). Redeployed.
-- ✅ Migrations `20261218000000_railway_tables` + `20261219000000_team_portal` applied to the live project.
+- ✅ Migrations `20261218000000_railway_tables` + `20261219000000_team_portal` + `20261220000000_ride_mode` applied to the live project.
 - ⏳ **TODO 3:** In Supabase Auth → URL Configuration, set Site URL to the Vercel URL and add `https://thamizhanenterprisesco.vercel.app/auth/callback` (and `http://localhost:3000/auth/callback`) to Redirect URLs.
 - ⏳ **TODO 5:** Buy web licences for Sailors + Proxima Nova Condensed (or use Adobe Fonts) and drop them in. See `src/app/brand-fonts.css`.
 - ⏳ **TODO 4:** The first person to sign up becomes admin. Add teammates to `src/content/site.ts` (`team` array).
@@ -50,6 +50,7 @@ The new site is a fast public landing page plus a sign-in **team portal** for ra
 **Live tracker `/portal/live` (member+):** MapLibre GL map (OpenFreeMap positron/dark, follows the theme) of ~877 trains with ≥2 stops in TN. Positions are estimated in the browser each second by `src/lib/live/engine.ts` from `public/live/tn-live.json` (datameet/railways timetables, ~2016, all trains treated as daily; trains trimmed to the TN box ±1 stop; ~30% of in-box hops follow real OSM track, the rest straight lines). Typical delay per train/station from `Delay_format` (`getTypicalDelays()` in `src/lib/data.ts`) shifts the estimate and colours the dot. Search, follow, stop list, next stop/ETA, Live + time slider + 60× fast-forward. No paid feeds, no NTES/IRCTC scraping (their terms forbid it).
 - Rebuild data: `python3 scripts/build-live-data.py --datameet <datameet/railways clone> --osm tn-rail-osm.txt --out public/live/tn-live.json`. The OSM pack was exported from overpass-api.de in the browser (CSP blocks it from other pages); a copy is in the user's Downloads.
 - `scripts/copy-maplibre-worker.mjs` runs on predev/prebuild and copies the MapLibre worker into `public/maplibre/` (gitignored); the map calls `setWorkerUrl` with it.
+- **Phase 2 (done):** tabs Map / Station boards (`/portal/live/stations?st=MDU`, `stationCalls()` in the engine) / Ride mode (`/portal/live/ride`). Ride mode: phone `watchPosition` → server action `sendRidePing` → RPC `ride_ping` (members, ≥5 s apart, accuracy ≤500 m, deletes >24 h). Map and boards poll `live_rides()` every 15 s (no Realtime needed); a ride replaces the estimate of the nearest running instance of that train and snaps the panel to the nearest stop. Table `ride_pings` has RLS on and no grants (only the two security-definer functions touch it; the advisor INFO/WARN about that is expected). Deep links: `/portal/live?train=12635`, `/portal/live?st=TPJ`; clicking a station on the map opens a popup linking to its board.
 - If the basemap can't load, the map falls back to a plain background (tracks and trains still show).
 
 ## Database (existing tables kept as-is)
@@ -67,4 +68,4 @@ The new site is a fast public landing page plus a sign-in **team portal** for ra
 - When restarting `next start` locally, kill `next-server` too, or old chunks return 500.
 
 ## Ideas for next features
-Live tracker phase 2: station departure boards, smart delay prediction, "ride mode" crowd-sourced GPS (Supabase Realtime, anonymous, 24 h retention), more trains on real track · Block Planner results inside the portal · delay prediction · email digests · per-station pages · custom domain.
+Live tracker phase 3: live delay worked out from ride-mode GPS vs timetable, delay prediction, more trains on real track, fresher timetables · Block Planner results inside the portal · delay prediction · email digests · per-station pages · custom domain.

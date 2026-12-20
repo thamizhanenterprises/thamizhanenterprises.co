@@ -16,6 +16,8 @@ The new Thamizhan Enterprises site: a fast public landing page and a sign-in tea
 | Page | Who | What |
 |---|---|---|
 | Live tracker | member+ | Map of every train through Tamil Nadu right now: search, follow a train, its route and stops, next stop and ETA, Live or fast-forward replay |
+| Station boards | member+ | Departure board for any station: trains due in the next 2–8 h with expected times from typical delays |
+| Ride mode | member+ | On a train? Share your phone's GPS; that train shows as **Live GPS** on the map and boards for the whole team |
 | Dashboard | member+ | Avg delay, on-time %, daily trend, delay histogram, station hotspots, worst trains, peak / holiday / weather effects |
 | Route explorer | member+ | Search trains, see every stop with timings and average delay |
 | Delay records | member+ | Filter by train, station, weather, date range, min delay · pagination · CSV export |
@@ -30,7 +32,7 @@ Sign-up, sign-in and password reset all use **Supabase Auth**.
 
 Use the existing **Thamizhan_enterprises** project, or a new one in the team account.
 
-1. **Run the migrations, in order:** Supabase → SQL Editor → paste and run `supabase/migrations/20261218000000_railway_tables.sql` (creates `Route_data` / `Delay_format` on a fresh project; skipped if they exist), then `supabase/migrations/20261219000000_team_portal.sql`.
+1. **Run the migrations, in order:** Supabase → SQL Editor → paste and run `supabase/migrations/20261218000000_railway_tables.sql` (creates `Route_data` / `Delay_format` on a fresh project; skipped if they exist), then `supabase/migrations/20261219000000_team_portal.sql`, then `supabase/migrations/20261220000000_ride_mode.sql`.
    It's safe to run more than once. It:
    - adds `profiles` (roles: pending → member → editor → admin) and `contact_messages`
    - adds row-level security so only approved members can read data and only editors can change it
@@ -84,6 +86,7 @@ Positions are **estimates**, worked out in the browser every second from open ti
 - **Timetables & stations:** [datameet/railways](https://github.com/datameet/railways) (open data, about 2016; every train is treated as daily)
 - **Tracks & station positions:** © OpenStreetMap contributors (ODbL), so trains move along the real line
 - **Basemap:** [OpenFreeMap](https://openfreemap.org) (free, no key), light or dark to match the theme
+- **Ride mode:** members on a train share GPS every 15 s (`ride_ping()`); everyone else reads the latest fix per train from the last 10 min (`live_rides()`), which replaces the estimate. No user ids leave the database and pings are deleted after 24 h.
 - **Delays:** each train's average delay from your own `Delay_format` records shifts its estimate; trains are coloured by how late they usually are
 
 Rebuild the data file (`public/live/tn-live.json`) after updating either source:

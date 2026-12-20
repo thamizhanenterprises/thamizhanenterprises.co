@@ -77,7 +77,7 @@ export function istMinutes(date = new Date()) {
 }
 
 /** Typical delay for a train at a given stop index (falls back to the train's overall average). */
-function delayAt(data: LiveData, delays: DelayMap | null, t: LiveData["trains"][number], stopIdx: number) {
+export function delayAt(data: LiveData, delays: DelayMap | null, t: LiveData["trains"][number], stopIdx: number) {
   const d = delays?.[t.n];
   if (!d) return null;
   const code = data.stations[t.s[stopIdx]?.[0]]?.[0];
@@ -137,4 +137,77 @@ export function delayClass(d: number | null) {
   if (d <= 5) return "ok";
   if (d <= 15) return "minor";
   return "late";
+}
+
+/* ------------------------------------------------------------------ */
+/* Station boards                                                      */
+/* ------------------------------------------------------------------ */
+
+export type StationCall = {
+  trainIdx: number;
+  number: string;
+  name: string;
+  type: string;
+  from: string;
+  to: string;
+  /** scheduled arrival / departure, minutes of the day (null at origin / terminus) */
+  arr: number | null;
+  dep: number | null;
+  /** typical delay in minutes, null when there is no team data for this train */
+  delay: number | null;
+  /** minutes from now until the expected departure (or arrival at the terminus); negative = already gone */
+  inMin: number;
+  status: "due" | "at" | "gone";
+  dayOffset: number;
+};
+
+/**
+ * Every train that calls at a station between `before` minutes ago and `after` minutes ahead,
+ * using the timetable shifted by typical delay. Trains that only pass through the TN box
+ * edge (trimmed journeys) still show the real origin and destination names.
+ */
+export function stationCalls(
+  data: LiveData,
+  stationIdx: number,
+  nowMin: number,
+  delays: DelayMap | null,
+  before = 20,
+  after = 240,
+): StationCall[] {
+  const out: StationCall[] = [];
+  data.trains.forEach((t, trainIdx) => {
+    const i = t.s.findIndex((stop) => stop[0] === stationIdx);
+    if (i < 0) return;
+    const [, arrAbs, depAbs] = t.s[i];
+    // origin / terminus of the (possibly trimmed) journey: one of the times is meaningless
+    const first = i === 0 && arrAbs === depAbs;
+    const last = i === t.s.length - 1;
+    const d = delayAt(data, delays, t, i);
+    const dd = d ?? 0;
+    const end = t.s[t.s.length - 1][1];
+    const maxDays = Math.ceil(end / 1440) + 1;
+    for (let k = 0; k < maxDays; k++) {
+      const clock = nowMin + 1440 * k;
+      const expArr = arrAbs + dd;
+      const expDep = (last ? arrAbs : depAbs) + dd;
+      const inMin = expDep - clock;
+      const arrIn = expArr - clock;
+      if (inMin < -before || arrIn > after) continue;
+      out.push({
+        trainIdx,
+        number: t.n,
+        name: t.m,
+        type: t.t,
+        from: t.e?.[0] ?? data.stations[t.s[0][0]][1],
+        to: t.e?.[1] ?? data.stations[t.s[t.s.length - 1][0]][1],
+        arr: first ? null : ((arrAbs % 1440) + 1440) % 1440,
+        dep: last ? null : ((depAbs % 1440) + 1440) % 1440,
+        delay: d,
+        inMin,
+        status: inMin < 0 ? "gone" : arrIn <= 0 ? "at" : "due",
+        dayOffset: k,
+      });
+    }
+  });
+  return out.sort((a, b) => a.inMin - b.inMin);
 }
