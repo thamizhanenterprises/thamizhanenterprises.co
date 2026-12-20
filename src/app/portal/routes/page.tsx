@@ -71,7 +71,7 @@ async function RouteTimeline({ trainNo }: { trainNo: number }) {
     <div className="panel p-5 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.06] pb-5">
         <div>
-          <p className="font-mono text-xs text-signal">#{trainNo}</p>
+          <p className="font-mono text-xs text-series-1">#{trainNo}</p>
           <h2 className="mt-1 text-xl font-semibold text-white">{first.Train_name}</h2>
           <p className="mt-1 text-sm text-ink-400">
             {first.station_code} → {last.station_code} · {stops.length} stops · {Math.round(last.distance_frm_source ?? 0)} km
@@ -93,9 +93,9 @@ async function RouteTimeline({ trainNo }: { trainNo: number }) {
           const end = i === 0 || i === stops.length - 1;
           return (
             <li key={s.id} className="relative grid grid-cols-[1.75rem_1fr_auto] gap-x-4 pb-6 last:pb-0">
-              {i < stops.length - 1 && <span className="absolute top-4 bottom-0 left-[13px] w-px bg-gradient-to-b from-signal/50 to-signal/15" />}
+              {i < stops.length - 1 && <span className="absolute top-4 bottom-0 left-[13px] w-px bg-gradient-to-b from-series-1/70 to-series-1/20" />}
               <span className="relative z-10 mt-1 grid size-7 place-items-center">
-                <span className={`rounded-full border-2 border-signal bg-ink-950 ${end ? "size-4" : "size-3"}`} />
+                <span className={`rounded-full border-2 border-series-1 bg-ink-950 ${end ? "size-4" : "size-3"}`} />
               </span>
               <div className="min-w-0">
                 <p className="flex items-baseline gap-2">

@@ -10,9 +10,9 @@ import { LogoMark } from "@/components/ui/Logo";
 import { pipeline, projects, site, stats, team, type Project } from "@/content/site";
 
 const accent: Record<Project["accent"], { text: string; ring: string; bg: string; icon: typeof Cpu }> = {
-  signal: { text: "text-white", ring: "group-hover:border-white/30", bg: "bg-white/[0.07]", icon: Cpu },
-  go: { text: "text-white", ring: "group-hover:border-white/30", bg: "bg-white/[0.07]", icon: Route },
-  amber: { text: "text-white", ring: "group-hover:border-white/30", bg: "bg-white/[0.07]", icon: Activity },
+  signal: { text: "text-white group-hover:text-series-1", ring: "hover:border-series-1/50", bg: "bg-white/[0.06] group-hover:bg-series-1/12", icon: Cpu },
+  go: { text: "text-white group-hover:text-series-3", ring: "hover:border-series-3/50", bg: "bg-white/[0.06] group-hover:bg-series-3/12", icon: Route },
+  amber: { text: "text-white group-hover:text-series-2", ring: "hover:border-series-2/50", bg: "bg-white/[0.06] group-hover:bg-series-2/12", icon: Activity },
 };
 
 export default function Home() {
@@ -28,13 +28,13 @@ export default function Home() {
         {/* ---------------- Hero ---------------- */}
         <section className="relative isolate overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-28">
           <StarField />
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_70%_30%,rgba(255,255,255,0.07),transparent_70%)]" />
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_70%_30%,color-mix(in_oklab,var(--series-1)_13%,transparent),transparent_70%)]" />
           <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-ink-950" />
 
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-3 py-1 text-xs font-semibold tracking-[0.18em] text-ink-100 uppercase">
-                <span className="size-1.5 animate-pulse-dot rounded-full bg-signal" />
+                <span className="size-1.5 animate-pulse-dot rounded-full bg-go" />
                 Control system online<span className="hidden sm:inline"> · {site.location}</span>
               </p>
               <h1
@@ -52,7 +52,7 @@ export default function Home() {
               <div className="animate-rise mt-9 flex flex-wrap gap-3" style={{ animationDelay: "240ms" }}>
                 <a
                   href="#work"
-                  className="group inline-flex items-center gap-2 rounded-xl bg-signal px-5 py-3 text-sm font-semibold text-ink-950 shadow-[0_0_32px_-10px_rgba(255,255,255,0.6)] transition hover:bg-signal-soft"
+                  className="group inline-flex items-center gap-2 rounded-xl bg-signal px-5 py-3 text-sm font-semibold text-ink-950 btn-glow transition hover:bg-signal-soft"
                 >
                   See our work
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -71,7 +71,7 @@ export default function Home() {
                 <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-ink-400">
                   <span>NETWORK · TN-SOUTH</span>
                   <span className="flex items-center gap-1.5 text-white">
-                    <span className="size-1.5 animate-pulse-dot rounded-full bg-white" /> LIVE SIM
+                    <span className="size-1.5 animate-pulse-dot rounded-full bg-go" /> LIVE SIM
                   </span>
                 </div>
                 <RailMap />
@@ -109,8 +109,8 @@ export default function Home() {
                     className={`group panel flex flex-col p-6 transition-all duration-300 hover:-translate-y-1 ${a.ring}`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className={`grid size-11 place-items-center rounded-xl ${a.bg}`}>
-                        <Icon className={`size-5 ${a.text}`} />
+                      <span className={`grid size-11 place-items-center rounded-xl transition-colors ${a.bg}`}>
+                        <Icon className={`size-5 transition-colors ${a.text}`} />
                       </span>
                       <span className="rounded-full border border-white/10 px-2.5 py-1 font-mono text-[10px] tracking-wider text-ink-300 uppercase">
                         {p.status}
@@ -139,10 +139,10 @@ export default function Home() {
           <div className="mx-auto max-w-6xl px-5">
             <SectionHeading kicker="How it works" title="From raw tracks to decisions." />
             <ol className="relative mt-16 grid gap-10 md:grid-cols-4 md:gap-6">
-              <div className="absolute top-5 right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-signal/0 via-signal/50 to-signal/0 md:block" />
+              <div className="absolute top-5 right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-series-1/0 via-series-1/50 to-series-1/0 md:block" />
               {pipeline.map((p, i) => (
                 <li key={p.step} data-reveal style={{ "--reveal-delay": `${i * 110}ms` } as React.CSSProperties} className="relative">
-                  <span className="relative z-10 grid size-10 place-items-center rounded-full border border-signal/40 bg-ink-950 font-mono text-xs text-signal">
+                  <span className="relative z-10 grid size-10 place-items-center rounded-full border border-series-1/50 bg-ink-950 font-mono text-xs text-series-1">
                     {p.step}
                   </span>
                   <h3 className="mt-5 text-lg font-semibold">{p.title}</h3>
@@ -194,7 +194,7 @@ export default function Home() {
 
         {/* ---------------- Contact ---------------- */}
         <section id="contact" className="relative scroll-mt-20 overflow-hidden border-t border-white/[0.06] py-24 sm:py-32">
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_20%_80%,rgba(255,255,255,0.07),transparent_70%)]" />
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_20%_80%,color-mix(in_oklab,var(--series-1)_13%,transparent),transparent_70%)]" />
           <div className="mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-[1fr_1.2fr]">
             <div data-reveal>
               <p className="text-xs font-semibold tracking-[0.25em] text-ink-400 uppercase">Contact</p>

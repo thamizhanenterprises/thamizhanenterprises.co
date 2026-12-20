@@ -44,10 +44,10 @@ export function TrainList({ trains, selected }: { trains: TrainSummary[]; select
               <Link
                 href={`/portal/routes?train=${t.train_no}`}
                 scroll={false}
-                className={`block rounded-xl px-3 py-2.5 transition-colors ${active ? "bg-signal/10" : "hover:bg-white/[0.04]"}`}
+                className={`block rounded-xl px-3 py-2.5 transition-colors ${active ? "bg-series-1/10" : "hover:bg-white/[0.04]"}`}
               >
                 <span className="flex items-center justify-between gap-2">
-                  <span className={`font-mono text-xs ${active ? "text-signal" : "text-ink-300"}`}>#{t.train_no}</span>
+                  <span className={`font-mono text-xs ${active ? "text-series-1" : "text-ink-300"}`}>#{t.train_no}</span>
                   <span className="font-mono text-[10px] text-ink-400">{t.stops} stops</span>
                 </span>
                 <span className="mt-0.5 block truncate text-sm text-white">{t.name}</span>

@@ -8,6 +8,10 @@ import { useState } from "react";
  * hover tooltips on every mark.
  */
 
+// Delay buckets in order: Early, On time, 5–15, 15–30, 30–60, 60+.
+// Status colours, always shown with their text label underneath.
+const BUCKET_COLORS = ["bg-go/60", "bg-go", "bg-amber", "bg-serious", "bg-danger", "bg-danger/70"];
+
 const fmt = (n: number) => (Math.abs(n) >= 100 ? Math.round(n).toString() : n.toFixed(1));
 
 /* ------------------------------------------------------------- */
@@ -56,8 +60,8 @@ export function TrendChart({
       >
         <defs>
           <linearGradient id="trend-fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#ffffff" stopOpacity=".18" />
-            <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="0" style={{ stopColor: "var(--series-1)" }} stopOpacity=".32" />
+            <stop offset="1" style={{ stopColor: "var(--series-1)" }} stopOpacity="0" />
           </linearGradient>
         </defs>
         {ticks.map((t) => (
@@ -69,7 +73,7 @@ export function TrendChart({
           </g>
         ))}
         <path d={area} fill="url(#trend-fill)" />
-        <path d={line} fill="none" stroke="#ffffff" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={line} fill="none" style={{ stroke: "var(--series-1)" }} strokeWidth="2.25" strokeLinejoin="round" strokeLinecap="round" />
         {[0, Math.floor((data.length - 1) / 2), data.length - 1]
           .filter((v, i, a) => a.indexOf(v) === i)
           .map((i) => (
@@ -80,7 +84,7 @@ export function TrendChart({
         {h && hover !== null && (
           <g>
             <line x1={x(hover)} x2={x(hover)} y1={P.t} y2={P.t + ih} stroke="white" strokeOpacity=".25" strokeDasharray="3 3" />
-            <circle cx={x(hover)} cy={y(h.value)} r="5" fill="#ffffff" stroke="#000000" strokeWidth="2" />
+            <circle cx={x(hover)} cy={y(h.value)} r="5" style={{ fill: "var(--series-1)", stroke: "var(--bg)" }} strokeWidth="2.5" />
           </g>
         )}
       </svg>
@@ -125,7 +129,7 @@ export function RankBars({
           </span>
           <span className="relative h-2.5 rounded-full bg-white/[0.04]">
             <span
-              className={`absolute inset-y-0 left-0 rounded-full transition-colors ${hover === i ? "bg-signal-soft" : "bg-signal/80"}`}
+              className={`absolute inset-y-0 left-0 rounded-full transition-colors ${hover === i ? "bg-accent" : "bg-accent/75"}`}
               style={{ width: `${Math.max(2, (Math.abs(d.value) / max) * 100)}%` }}
             />
           </span>
@@ -160,7 +164,7 @@ export function Histogram({ data }: { data: { label: string; count: number }[] }
             onMouseLeave={() => setHover(null)}
           >
             <div
-              className={`w-full rounded-t-[4px] transition-colors ${hover === i ? "bg-signal-soft" : i === 1 ? "bg-signal" : "bg-signal/55"}`}
+              className={`w-full rounded-t-[4px] transition-opacity ${BUCKET_COLORS[i] ?? "bg-accent"} ${hover === null || hover === i ? "opacity-100" : "opacity-45"}`}
               style={{ height: `${Math.max(1.5, (d.count / max) * 100)}%` }}
             />
             {hover === i && (
@@ -199,7 +203,7 @@ export function Compare({ a, b, unit = "min" }: { a: { label: string; value: num
             </span>
           </div>
           <div className="h-2 rounded-full bg-white/[0.04]">
-            <div className={`h-full rounded-full ${i === 0 ? "bg-signal" : "bg-ink-400"}`} style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} />
+            <div className={`h-full rounded-full ${i === 0 ? "bg-accent" : "bg-ink-400/60"}`} style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} />
           </div>
         </div>
       ))}

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { LayoutDashboard, Route, Table2, Upload, Users, Inbox, UserCircle, LogOut, Menu, X } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { signOut } from "@/app/actions/auth";
 import type { Role } from "@/lib/types";
 
@@ -38,7 +39,7 @@ export function Sidebar({ user }: { user: SidebarUser | null }) {
               href={href}
               onClick={() => setOpen(false)}
               className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
-                active ? "bg-signal/10 text-signal" : "text-ink-300 hover:bg-white/[0.04] hover:text-white"
+                active ? "bg-white/[0.07] text-white shadow-[inset_2px_0_0_var(--series-1)]" : "text-ink-300 hover:bg-white/[0.04] hover:text-white"
               }`}
             >
               <Icon className="size-[18px]" />
@@ -77,9 +78,12 @@ export function Sidebar({ user }: { user: SidebarUser | null }) {
       {/* mobile top bar */}
       <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/[0.06] bg-ink-950/85 px-4 backdrop-blur-xl lg:hidden">
         <Logo href="/portal" />
+        <div className="flex items-center gap-1">
+        <ThemeToggle />
         <button onClick={() => setOpen((o) => !o)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} className="p-2">
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
+        </div>
       </div>
       {open && (
         <div className="fixed inset-x-0 top-14 bottom-0 z-40 flex flex-col overflow-y-auto bg-ink-950 p-4 lg:hidden">
@@ -90,8 +94,9 @@ export function Sidebar({ user }: { user: SidebarUser | null }) {
 
       {/* desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-white/[0.06] bg-ink-900/50 p-4 lg:flex">
-        <div className="mb-8 px-2 pt-2">
-          <Logo href="/portal" />
+        <div className="mb-8 flex items-center justify-between gap-2 px-2 pt-2">
+          <Logo href="/portal" className="h-7 w-auto" />
+          <ThemeToggle />
         </div>
         {nav}
         {footer}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { nav } from "@/content/site";
 
 export function Navbar() {
@@ -40,27 +41,31 @@ export function Navbar() {
         </ul>
 
         <div className="hidden items-center gap-2 md:flex">
+          <ThemeToggle />
           <Link href="/login" className="rounded-lg px-3 py-2 text-sm text-ink-300 transition-colors hover:text-white">
             Sign in
           </Link>
           <Link
             href="/portal"
-            className="group inline-flex items-center gap-1.5 rounded-lg bg-signal px-3.5 py-2 text-sm font-semibold text-ink-950 shadow-[0_0_24px_-8px_rgba(255,255,255,0.5)] transition hover:bg-signal-soft"
+            className="group inline-flex items-center gap-1.5 rounded-lg bg-signal px-3.5 py-2 text-sm font-semibold text-ink-950 btn-glow transition hover:bg-signal-soft"
           >
             Team portal
             <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
         </div>
 
+        <div className="flex items-center gap-1 md:hidden">
+        <ThemeToggle />
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="rounded-lg p-2 text-ink-100 md:hidden"
+          className="rounded-lg p-2 text-ink-100"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
         >
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
+        </div>
       </nav>
 
       {open && (

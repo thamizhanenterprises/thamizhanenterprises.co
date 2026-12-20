@@ -26,6 +26,14 @@ export function StarField() {
     let stars: Star[] = [];
     let shoot: { x: number; y: number; len: number; v: number; life: number } | null = null;
     let nextShoot = performance.now() + 2500;
+    // Star colour comes from the theme (--star = "r, g, b"); lighter touch in light mode.
+    let rgb = "255, 255, 255";
+    let strength = 1;
+    const readTheme = () => {
+      rgb = getComputedStyle(document.documentElement).getPropertyValue("--star").trim() || "255, 255, 255";
+      strength = document.documentElement.classList.contains("dark") ? 1 : 0.35;
+    };
+    readTheme();
 
     const resize = () => {
       w = canvas.clientWidth;
@@ -56,8 +64,8 @@ export function StarField() {
           s.a += s.da;
           if (s.a <= 0.1 || s.a >= 1) s.da = -s.da;
         }
-        ctx.globalAlpha = s.a;
-        ctx.fillStyle = "#ffffff";
+        ctx.globalAlpha = s.a * strength;
+        ctx.fillStyle = `rgb(${rgb})`;
         ctx.fillRect(s.x, s.y, s.r * 1.6, s.r * 1.6);
       }
       ctx.globalAlpha = 1;
@@ -71,8 +79,8 @@ export function StarField() {
           shoot.y += shoot.v * 0.5;
           shoot.life -= 0.012;
           const g = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.len * 0.85, shoot.y - shoot.len * 0.5);
-          g.addColorStop(0, `rgba(255,255,255,${shoot.life})`);
-          g.addColorStop(1, "rgba(255,255,255,0)");
+          g.addColorStop(0, `rgba(${rgb},${shoot.life * strength})`);
+          g.addColorStop(1, `rgba(${rgb},0)`);
           ctx.strokeStyle = g;
           ctx.lineWidth = 1.6;
           ctx.beginPath();
@@ -106,6 +114,11 @@ export function StarField() {
     io.observe(canvas);
     const onVis = () => !document.hidden && visible && start();
     document.addEventListener("visibilitychange", onVis);
+    const mo = new MutationObserver(() => {
+      readTheme();
+      if (reduce) draw(0);
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const ro = new ResizeObserver(() => {
       resize();
       if (reduce) draw(0);
@@ -116,6 +129,7 @@ export function StarField() {
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
+      mo.disconnect();
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);

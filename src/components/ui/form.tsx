@@ -38,7 +38,7 @@ export function Notice({ tone, children }: { tone: "error" | "success" | "info";
   const styles = {
     error: "border-danger/30 bg-danger/10 text-danger",
     success: "border-go/30 bg-go/10 text-go",
-    info: "border-signal/30 bg-signal/10 text-signal",
+    info: "border-series-1/30 bg-series-1/10 text-series-1",
   }[tone];
   return (
     <p role={tone === "error" ? "alert" : "status"} className={`rounded-xl border px-4 py-3 text-sm ${styles}`}>

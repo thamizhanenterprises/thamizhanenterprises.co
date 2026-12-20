@@ -94,7 +94,7 @@ async function Delays({ searchParams }: { searchParams: PageProps<"/portal/delay
               <tr key={r.trip_id} className="transition-colors hover:bg-white/[0.02]">
                 <td className="px-4 py-3 font-mono text-xs whitespace-nowrap text-ink-300">{r.Date}</td>
                 <td className="px-4 py-3">
-                  <Link href={`/portal/routes?train=${r.train_no}`} className="font-mono text-xs text-signal hover:underline">
+                  <Link href={`/portal/routes?train=${r.train_no}`} className="font-mono text-xs text-series-1 hover:underline">
                     #{r.train_no}
                   </Link>
                 </td>

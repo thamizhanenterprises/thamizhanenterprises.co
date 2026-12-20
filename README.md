@@ -60,7 +60,8 @@ Sample data to try the portal: `public/samples/routes_sample.csv` and `delays_sa
 
 ## Brand
 
-- **Colours:** black and white only (tokens in `src/app/globals.css` → `@theme`). Green, amber and red are used only for delay status inside the portal.
+- **Themes:** light and dark mode, black and white. Each visitor's device setting is used by default; the sun/moon button switches and remembers the choice. All colours are tokens in `src/app/globals.css` (`:root` = light, `.dark` = dark).
+- **Colour is for data only:** blue for charts and links; blue, orange and teal for the three rail-map lines (a colourblind-safe palette, with labels in the legend); green, amber and red for delay status (always with a text label). The rail map is interactive: hover a line or legend item to highlight it, and hover a station to see its lines.
 - **Logo:** `public/brand/`. `thamizhan-logo.svg` is the horizontal lockup and `thamizhan-mark.svg` is the "T" symbol. Both are white, with `-black` versions alongside, and are vector traces of the official PNGs (also included). The browser tab icon is `src/app/icon.svg`.
 - **Fonts:** **Sailors** for headings (uppercase) and **Proxima Nova Condensed** for body text. Both are paid fonts, so they aren't in the repo. Until you add licensed web fonts, the site uses free look-alikes: Saira and Barlow Semi Condensed. To switch, put the `.woff2` files in `public/fonts/` and uncomment the block in `src/app/brand-fonts.css`; the file explains the exact filenames.
 
