@@ -34,7 +34,7 @@ export function LoginForm() {
       <input type="hidden" name="next" value={params.get("next") ?? "/portal"} />
       {linkError && <Notice tone="error">That link has expired or was already used. Try again.</Notice>}
       <Field label="Email">
-        <input name="email" type="email" required autoComplete="email" defaultValue={state?.values?.email} className={inputClass} placeholder="you@thamizhan.in" />
+        <input name="email" type="email" required autoComplete="email" defaultValue={state?.values?.email} className={inputClass} placeholder="you@gmail.com" />
       </Field>
       <Field
         label="Password"
@@ -70,7 +70,7 @@ export function SignupForm() {
         <input name="full_name" required autoComplete="name" defaultValue={state?.values?.full_name} className={inputClass} placeholder="Your name" />
       </Field>
       <Field label="Email">
-        <input name="email" type="email" required autoComplete="email" defaultValue={state?.values?.email} className={inputClass} placeholder="you@thamizhan.in" />
+        <input name="email" type="email" required autoComplete="email" defaultValue={state?.values?.email} className={inputClass} placeholder="you@gmail.com" />
       </Field>
       <Field label="Password">
         <PasswordInput name="password" autoComplete="new-password" placeholder="At least 8 characters" minLength={8} />
@@ -95,7 +95,7 @@ export function ForgotForm() {
   return (
     <form action={action} className="grid gap-4">
       <Field label="Email">
-        <input name="email" type="email" required autoComplete="email" className={inputClass} placeholder="you@thamizhan.in" />
+        <input name="email" type="email" required autoComplete="email" className={inputClass} placeholder="you@gmail.com" />
       </Field>
       {state?.error && <Notice tone="error">{state.error}</Notice>}
       <SubmitButton pending={pending}>{pending ? "Sending…" : "Send reset link"}</SubmitButton>
