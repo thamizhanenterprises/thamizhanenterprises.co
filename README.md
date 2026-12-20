@@ -15,6 +15,7 @@ The new Thamizhan Enterprises site: a fast public landing page and a sign-in tea
 **Team portal (`/portal`)**
 | Page | Who | What |
 |---|---|---|
+| Live tracker | member+ | Map of every train through Tamil Nadu right now: search, follow a train, its route and stops, next stop and ETA, Live or fast-forward replay |
 | Dashboard | member+ | Avg delay, on-time %, daily trend, delay histogram, station hotspots, worst trains, peak / holiday / weather effects |
 | Route explorer | member+ | Search trains, see every stop with timings and average delay |
 | Delay records | member+ | Filter by train, station, weather, date range, min delay · pagination · CSV export |
@@ -76,6 +77,23 @@ Sample data to try the portal: `public/samples/routes_sample.csv` and `delays_sa
 
 Column names are matched loosely (case and spaces don't matter, and common aliases work). Times can be `HH:MM` or `HH:MM:SS`. Dates can be `YYYY-MM-DD` or `DD/MM/YYYY`. Yes/no columns accept yes/no, true/false or 1/0. Delay records with an existing `trip_id` are updated rather than duplicated; if `trip_id` is missing it's generated as `train-date-stop`.
 
+## Live tracker
+
+Positions are **estimates**, worked out in the browser every second from open timetables, so it costs nothing to run:
+
+- **Timetables & stations:** [datameet/railways](https://github.com/datameet/railways) (open data, about 2016; every train is treated as daily)
+- **Tracks & station positions:** © OpenStreetMap contributors (ODbL), so trains move along the real line
+- **Basemap:** [OpenFreeMap](https://openfreemap.org) (free, no key), light or dark to match the theme
+- **Delays:** each train's average delay from your own `Delay_format` records shifts its estimate; trains are coloured by how late they usually are
+
+Rebuild the data file (`public/live/tn-live.json`) after updating either source:
+
+```bash
+python3 scripts/build-live-data.py --datameet path/to/datameet/railways --osm tn-rail-osm.txt --out public/live/tn-live.json
+```
+
+`tn-rail-osm.txt` is a packed Overpass export of `railway=rail` ways and stations in the Tamil Nadu box. Without `--osm`, stops are joined with straight lines.
+
 ## Project map
 
 ```
@@ -84,7 +102,7 @@ src/
     page.tsx               public landing page
     (auth)/login|signup|forgot
     auth/callback          email-link handler
-    portal/                dashboard, routes, delays (+ /export), import, team, inbox, account
+    portal/                live, dashboard, routes, delays (+ /export), import, team, inbox, account
     actions/               server actions (auth, contact, import, team)
   components/site|portal|ui
   content/site.ts          editable site copy
@@ -93,10 +111,13 @@ src/
     auth.ts                current user + role checks
     data.ts                all database reads
     csv.ts                 CSV parser + validation (shared by browser and server)
+    live/engine.ts         live tracker: train positions from timetable + typical delay
   proxy.ts                 refreshes sessions, guards /portal
 supabase/migrations/       SQL to run once
+scripts/                   build-live-data.py (tracker data), copy-maplibre-worker.mjs (runs before dev/build)
+public/live/tn-live.json   tracker data (trains, stations, track shapes)
 ```
 
 ## Ideas for next features
 
-Live train map from the route engine · Block Planner results inside the portal · delay prediction · scheduled email digests · per-station pages.
+Live tracker: station boards, crowd-sourced GPS ("ride mode") · Block Planner results inside the portal · delay prediction · scheduled email digests · per-station pages.

@@ -228,3 +228,37 @@ export async function getMessages() {
     .limit(200);
   return { data: (data ?? []) as ContactMessage[], error: error?.message };
 }
+
+/* ------------------------------------------------------------------ */
+/* Live tracker: typical delays from the team's records                */
+/* ------------------------------------------------------------------ */
+
+/** Average arrival delay per train and station code ("*" = the train's overall average). */
+export async function getTypicalDelays(): Promise<{ map: Record<string, Record<string, number>>; trains: number }> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("Delay_format")
+    .select("train_no, station, arr_delay, dep_delay")
+    .order("Date", { ascending: false })
+    .limit(20000);
+
+  const acc = new Map<string, Map<string, number[]>>();
+  for (const r of data ?? []) {
+    const v = r.arr_delay ?? r.dep_delay;
+    if (v === null || v === undefined) continue;
+    const t = String(r.train_no);
+    if (!acc.has(t)) acc.set(t, new Map());
+    const m = acc.get(t)!;
+    for (const key of [r.station ? String(r.station).toUpperCase() : null, "*"]) {
+      if (!key) continue;
+      if (!m.has(key)) m.set(key, []);
+      m.get(key)!.push(v);
+    }
+  }
+  const map: Record<string, Record<string, number>> = {};
+  for (const [t, m] of acc) {
+    map[t] = {};
+    for (const [k, vs] of m) map[t][k] = Math.round((vs.reduce((a, b) => a + b, 0) / vs.length) * 10) / 10;
+  }
+  return { map, trains: acc.size };
+}

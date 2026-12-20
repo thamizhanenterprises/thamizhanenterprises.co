@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { LayoutDashboard, Route, Table2, Upload, Users, Inbox, UserCircle, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, Radar, Route, Table2, Upload, Users, Inbox, UserCircle, LogOut, Menu, X } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { signOut } from "@/app/actions/auth";
@@ -13,6 +13,7 @@ const RANK: Record<Role, number> = { pending: 0, member: 1, editor: 2, admin: 3 
 
 const items = [
   { href: "/portal", label: "Dashboard", icon: LayoutDashboard, min: "member" as Role },
+  { href: "/portal/live", label: "Live tracker", icon: Radar, min: "member" as Role },
   { href: "/portal/routes", label: "Route explorer", icon: Route, min: "member" as Role },
   { href: "/portal/delays", label: "Delay records", icon: Table2, min: "member" as Role },
   { href: "/portal/import", label: "Import data", icon: Upload, min: "editor" as Role },

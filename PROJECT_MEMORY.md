@@ -47,6 +47,11 @@ The new site is a fast public landing page plus a sign-in **team portal** for ra
 - Team (admin): approve sign-ups and set roles via the `set_member_role` RPC. Inbox (admin). Account (name and password).
 - Login, signup, forgot-password and `/auth/callback`.
 
+**Live tracker `/portal/live` (member+):** MapLibre GL map (OpenFreeMap positron/dark, follows the theme) of ~877 trains with ≥2 stops in TN. Positions are estimated in the browser each second by `src/lib/live/engine.ts` from `public/live/tn-live.json` (datameet/railways timetables, ~2016, all trains treated as daily; trains trimmed to the TN box ±1 stop; ~30% of in-box hops follow real OSM track, the rest straight lines). Typical delay per train/station from `Delay_format` (`getTypicalDelays()` in `src/lib/data.ts`) shifts the estimate and colours the dot. Search, follow, stop list, next stop/ETA, Live + time slider + 60× fast-forward. No paid feeds, no NTES/IRCTC scraping (their terms forbid it).
+- Rebuild data: `python3 scripts/build-live-data.py --datameet <datameet/railways clone> --osm tn-rail-osm.txt --out public/live/tn-live.json`. The OSM pack was exported from overpass-api.de in the browser (CSP blocks it from other pages); a copy is in the user's Downloads.
+- `scripts/copy-maplibre-worker.mjs` runs on predev/prebuild and copies the MapLibre worker into `public/maplibre/` (gitignored); the map calls `setWorkerUrl` with it.
+- If the basemap can't load, the map falls back to a plain background (tracks and trains still show).
+
 ## Database (existing tables kept as-is)
 - `Route_data` (Train_name, train_no, stop_seq, sched_arr, sched_dep, station_code, distance_frm_source)
 - `Delay_format` (trip_id PK, Date, train_no, stop_seq, station, …, peak_hour, holiday_flag, weather, generated arr_delay/dep_delay)
@@ -57,7 +62,9 @@ The new site is a fast public landing page plus a sign-in **team portal** for ra
 - Next 16 + Cache Components: anything reading cookies must sit inside `<Suspense>`. `createClient()` calls `await connection()` because supabase-js reads `Date.now()`.
 - React 19 resets forms after server actions, so actions return `values` and inputs use `defaultValue={state?.values?.x}`.
 - Google Fonts can't be fetched in Claude's sandbox, so fonts are self-hosted with `next/font/local`.
+- New Supabase projects don't auto-grant table privileges to `anon`/`authenticated`; the portal migration has explicit GRANTs (section 6).
+- Claude's sandbox and the device shell can't reach overpass-api.de or tile servers; use the built-in browser for those.
 - When restarting `next start` locally, kill `next-server` too, or old chunks return 500.
 
 ## Ideas for next features
-Live train map from the route engine · Block Planner results inside the portal · delay prediction · email digests · per-station pages · custom domain.
+Live tracker phase 2: station departure boards, smart delay prediction, "ride mode" crowd-sourced GPS (Supabase Realtime, anonymous, 24 h retention), more trains on real track · Block Planner results inside the portal · delay prediction · email digests · per-station pages · custom domain.
