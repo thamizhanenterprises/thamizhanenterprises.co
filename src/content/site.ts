@@ -89,6 +89,6 @@ export type Member = { name: string; role: string; initials: string; github?: st
 
 // Add your teammates here. `open: true` shows a "join us" card.
 export const team: Member[] = [
-  { name: "Lakshman L", role: "Founder · Engineering", initials: "LL", github: "https://github.com/Lakshman241007" },
+  { name: "Lakshman L", role: "Operational Overseer · Engineering", initials: "LL", github: "https://github.com/Lakshman241007" },
   { name: "Your seat", role: "We're looking for builders who love trains and data", initials: "+", open: true },
 ];
