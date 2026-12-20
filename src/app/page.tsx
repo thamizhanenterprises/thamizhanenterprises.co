@@ -176,7 +176,7 @@ export default function Home() {
                   style={{ "--reveal-delay": `${i * 80}ms` } as React.CSSProperties}
                   className={`panel flex items-center gap-4 p-5 ${m.open ? "border-dashed" : ""}`}
                 >
-                  <TeamAvatar seed={m.open ? "open-seat-thamizhan" : m.name} muted={m.open} />
+                  <TeamAvatar seed={m.open ? "open-seat-thamizhan" : m.name} muted={m.open} look={m.avatar} />
                   <div className="min-w-0">
                     <p className="font-semibold text-white">{m.name}</p>
                     <p className="text-sm text-ink-400">{m.role}</p>

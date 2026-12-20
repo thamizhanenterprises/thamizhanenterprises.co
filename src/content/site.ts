@@ -85,10 +85,20 @@ export const pipeline = [
   { step: "04", title: "Decide", body: "Forecast, detect conflicts and optimise — then show it on a dashboard people use." },
 ];
 
-export type Member = { name: string; role: string; initials: string; github?: string; open?: boolean };
+export type Member = {
+  name: string;
+  role: string;
+  initials: string;
+  github?: string;
+  open?: boolean;
+  /** Open Peeps portrait options (head = hair style, accessories = glasses…). */
+  avatar?: { head?: string; accessories?: string; face?: string; facialHair?: string | null };
+};
 
 // Add your teammates here. `open: true` shows a "join us" card.
 export const team: Member[] = [
-  { name: "Lakshman L", role: "Operational Overseer · Engineering", initials: "LL", github: "https://github.com/Lakshman241007" },
+  { name: "Lakshman L", role: "Operational Overseer · Engineering", initials: "LL", github: "https://github.com/Lakshman241007",
+    // Korean-style textured fringe + round glasses
+    avatar: { head: "short5", accessories: "glasses", face: "calm", facialHair: null } },
   { name: "Your seat", role: "We're looking for builders who love trains and data", initials: "+", open: true },
 ];
